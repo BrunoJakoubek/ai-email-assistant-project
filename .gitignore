@@ -1,0 +1,28 @@
+# Virtualno okruženje
+venv/
+.venv/
+
+# Tajne i lokalna konfiguracija
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Testovi i alati
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Baze i lokalni podaci
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE i operacijski sustav
+.idea/
+.vscode/
+.DS_Store
