@@ -75,6 +75,121 @@ def api_error_message(error: errors.APIError) -> str:
     return "Gemini could not generate a reply. Please check your input and try again."
 
 
+def render_copy_button() -> None:
+    """Render a browser button that copies the current editable reply."""
+    st.html(
+        f"""
+        <style>
+            #copy-reply-root {{
+                box-sizing: border-box;
+                font-family:
+                    ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+                    sans-serif;
+                width: 100%;
+            }}
+
+            #copy-reply {{
+                width: 100%;
+                height: 46px;
+                color: #ffffff;
+                background: #5b5bd6;
+                border: 1px solid #5b5bd6;
+                border-radius: 0.7rem;
+                cursor: pointer;
+                font-size: 14px;
+                font-weight: 700;
+                box-shadow: 0 8px 20px rgba(71, 71, 189, 0.2);
+                transition:
+                    transform 150ms ease,
+                    background 150ms ease,
+                    border-color 150ms ease,
+                    box-shadow 150ms ease;
+            }}
+
+            #copy-reply:hover {{
+                color: #ffffff;
+                background: #4747bd;
+                border-color: #4747bd;
+                box-shadow: 0 10px 24px rgba(71, 71, 189, 0.28);
+                transform: translateY(-1px);
+            }}
+
+            #copy-reply:active {{
+                box-shadow: 0 4px 10px rgba(71, 71, 189, 0.2);
+                transform: translateY(0);
+            }}
+
+            #copy-reply.copied {{
+                color: #16794e;
+                background: #eefaf4;
+                border-color: #a9ddc4;
+            }}
+        </style>
+
+        <div id="copy-reply-root">
+            <button id="copy-reply" type="button">Copy reply</button>
+        </div>
+
+        <script>
+            const button = document.getElementById("copy-reply");
+
+            function fallbackCopy(text) {{
+                const textarea = document.createElement("textarea");
+                textarea.value = text;
+                textarea.style.position = "fixed";
+                textarea.style.opacity = "0";
+                document.body.appendChild(textarea);
+                textarea.focus();
+                textarea.select();
+                document.execCommand("copy");
+                textarea.remove();
+            }}
+
+            button.addEventListener("click", async () => {{
+                const replyField =
+                    document.querySelector('textarea[aria-label="Generated reply"]')
+                    || Array.from(
+                        document.querySelectorAll(
+                            '[data-testid="stTextArea"] textarea'
+                        )
+                    ).at(-1);
+                const reply = replyField ? replyField.value : "";
+
+                if (!reply.trim()) {{
+                    button.textContent = "Nothing to copy";
+                    window.setTimeout(() => {{
+                        button.textContent = "Copy reply";
+                    }}, 2000);
+                    return;
+                }}
+
+                try {{
+                    if (navigator.clipboard && window.isSecureContext) {{
+                        await navigator.clipboard.writeText(reply);
+                    }} else {{
+                        fallbackCopy(reply);
+                    }}
+
+                    button.textContent = "✓  Copied";
+                    button.classList.add("copied");
+
+                    window.setTimeout(() => {{
+                        button.textContent = "Copy reply";
+                        button.classList.remove("copied");
+                    }}, 2000);
+                }} catch (error) {{
+                    fallbackCopy(reply);
+                    button.textContent = "✓  Copied";
+                    button.classList.add("copied");
+                }}
+            }});
+        </script>
+        """,
+        width="stretch",
+        unsafe_allow_javascript=True,
+    )
+
+
 st.set_page_config(
     page_title="Inkrilo — AI Email Assistant",
     page_icon="✦",
@@ -418,35 +533,48 @@ with input_column:
 with output_column:
     st.markdown('<div class="section-title">Your reply</div>', unsafe_allow_html=True)
     st.markdown(
-        '<div class="section-copy">The generated draft will appear here.</div>',
+        '<div class="section-copy">Review and edit the draft before copying it.</div>',
         unsafe_allow_html=True,
     )
 
     if "generated_reply" not in st.session_state:
         st.session_state.generated_reply = ""
+    if "editable_reply" not in st.session_state:
+        st.session_state.editable_reply = ""
 
     if generate_reply and not email_content.strip():
         st.warning("Paste an email before generating a reply.")
     elif generate_reply:
         try:
             with st.spinner("Writing your reply..."):
-                st.session_state.generated_reply = generate_email_reply(
+                generated_reply = generate_email_reply(
                     email_content,
                     reply_context,
                 )
+                st.session_state.generated_reply = generated_reply
+                st.session_state.editable_reply = generated_reply
         except ValueError as error:
             st.session_state.generated_reply = ""
+            st.session_state.editable_reply = ""
             st.error(str(error))
         except errors.APIError as error:
             st.session_state.generated_reply = ""
+            st.session_state.editable_reply = ""
             st.error(api_error_message(error))
         except Exception:
             st.session_state.generated_reply = ""
+            st.session_state.editable_reply = ""
             st.error("Something went wrong while generating the reply. Please try again.")
 
     if st.session_state.generated_reply:
-        with st.container(border=True):
-            st.markdown(st.session_state.generated_reply)
+        edited_reply = st.text_area(
+            "Generated reply",
+            key="editable_reply",
+            height=360,
+            label_visibility="collapsed",
+        )
+        if edited_reply.strip():
+            render_copy_button()
     elif not generate_reply:
         st.markdown(
             """
