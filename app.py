@@ -1,41 +1,17 @@
-"""Ulazna točka aplikacije."""
+import streamlit as st
 
-import os
+st.title("AI Email Assistant")
 
-from dotenv import load_dotenv
+st.write("Welcome to my first AI application!")
 
+ticket = st.text_area(
+    "Paste an email or ticket:",
+    height=200,
+)
 
-def process_request(user_request: str) -> str:
-    """Obradi korisnički zahtjev.
-
-    Ovdje se kasnije može dodati poziv AI modelu, bazi podataka
-    ili vanjskom sustavu za podršku.
-    """
-    return f"Zaprimljen zahtjev: {user_request}"
-
-
-def main() -> None:
-    """Pokreni jednostavno sučelje u terminalu."""
-    load_dotenv()
-
-    if not os.getenv("OPENAI_API_KEY"):
-        print("Napomena: OPENAI_API_KEY nije postavljen u .env datoteci.")
-
-    print("AI Email Assistant")
-    print("Upiši 'izlaz' za završetak.\n")
-
-    while True:
-        user_request = input("Korisnik: ").strip()
-
-        if user_request.lower() in {"izlaz", "exit", "quit"}:
-            print("Doviđenja!")
-            break
-
-        if not user_request:
-            continue
-
-        print(f"Asistent: {process_request(user_request)}\n")
-
-
-if __name__ == "__main__":
-    main()
+if st.button("Analyze Ticket"):
+    if not ticket.strip():
+        st.warning("Please enter an email or ticket first.")
+    else:
+        st.success("Request accepted.")
+        st.write(f"Analyzing: {ticket}")

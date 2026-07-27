@@ -1,15 +1,15 @@
 # AI Email Assistant Project
 
-Općeniti početni kostur Python aplikacije za AI asistenta za e-poštu.
-Trenutačna verzija ima jednostavno terminalno sučelje i mjesto za buduću
-poslovnu logiku.
+Jednostavna Streamlit aplikacija za AI asistenta za e-poštu. Trenutačna
+verzija omogućuje unos e-maila ili ticketa i priprema sučelje za buduću
+analizu pomoću Google Gemini API-ja.
 
 ## Struktura
 
 ```text
 ai-email-assistant-project/
 ├── venv/               # lokalno virtualno okruženje
-├── app.py              # ulazna točka aplikacije
+├── app.py              # Streamlit aplikacija
 ├── .env                # lokalne tajne (nije u Gitu)
 ├── .env.example        # primjer potrebnih postavki
 ├── .gitignore
@@ -17,13 +17,13 @@ ai-email-assistant-project/
 └── README.md
 ```
 
-Kako projekt bude rastao, možeš dodati:
+Kako projekt bude rastao, mogu se dodati:
 
 ```text
 ├── database.db         # lokalna baza podataka
-├── prompts.py          # AI upute i predlošci
+├── prompts.py          # Gemini upute i predlošci
 ├── utils.py            # pomoćne funkcije
-├── services/           # integracije i poslovna logika
+├── services/           # Gemini integracija i poslovna logika
 └── tests/              # automatski testovi
 ```
 
@@ -44,16 +44,24 @@ python -m pip install -r requirements.txt
 U datoteku `.env` upiši potrebne lokalne vrijednosti:
 
 ```dotenv
-OPENAI_API_KEY=tvoj_api_kljuc
+GEMINI_API_KEY=tvoj_gemini_api_kljuc
 ```
 
 Pokreni aplikaciju:
 
 ```bash
-python app.py
+streamlit run app.py
 ```
 
-## Sljedeći korak
+Streamlit će u terminalu prikazati lokalnu adresu aplikacije, u pravilu
+`http://localhost:8501`.
 
-Funkcija `process_request()` u `app.py` namjerno je jednostavna. U nju se
-kasnije može spojiti AI API, sustav za tikete, baza znanja ili web-sučelje.
+## Trenutačno stanje
+
+Aplikacija prikazuje obrazac i provjerava je li korisnik unio sadržaj. Poziv
+prema Google Gemini API-ju još nije implementiran.
+
+## Sigurnost
+
+Datoteka `.env` nalazi se u `.gitignore` i ne smije se spremati u Git.
+Datoteka `.env.example` sadrži samo naziv varijable, bez stvarnog API ključa.
