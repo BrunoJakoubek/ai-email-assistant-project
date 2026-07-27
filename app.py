@@ -21,7 +21,7 @@ def main() -> None:
     if not os.getenv("OPENAI_API_KEY"):
         print("Napomena: OPENAI_API_KEY nije postavljen u .env datoteci.")
 
-    print("AI IT Support Assistant")
+    print("AI Email Assistant")
     print("Upiši 'izlaz' za završetak.\n")
 
     while True:

@@ -1,12 +1,13 @@
-# AI IT Support Assistant
+# AI Email Assistant Project
 
-Općeniti početni kostur Python aplikacije za AI asistenta. Trenutačna verzija
-ima jednostavno terminalno sučelje i mjesto za buduću poslovnu logiku.
+Općeniti početni kostur Python aplikacije za AI asistenta za e-poštu.
+Trenutačna verzija ima jednostavno terminalno sučelje i mjesto za buduću
+poslovnu logiku.
 
 ## Struktura
 
 ```text
-ai-it-support-assistant/
+ai-email-assistant-project/
 ├── venv/               # lokalno virtualno okruženje
 ├── app.py              # ulazna točka aplikacije
 ├── .env                # lokalne tajne (nije u Gitu)
