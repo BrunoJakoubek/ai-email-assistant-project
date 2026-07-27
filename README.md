@@ -1,8 +1,7 @@
 # AI Email Assistant Project
 
-Jednostavna Streamlit aplikacija za AI asistenta za e-poštu. Trenutačna
-verzija omogućuje unos e-maila ili ticketa i priprema sučelje za buduću
-analizu pomoću Google Gemini API-ja.
+Jednostavna Streamlit aplikacija koja pomoću Google Gemini API-ja pretvara
+primljeni e-mail i kratku korisničku uputu u gotov prijedlog odgovora.
 
 ## Struktura
 
@@ -56,10 +55,10 @@ streamlit run app.py
 Streamlit će u terminalu prikazati lokalnu adresu aplikacije, u pravilu
 `http://localhost:8501`.
 
-## Trenutačno stanje
+## Gemini
 
-Aplikacija prikazuje obrazac i provjerava je li korisnik unio sadržaj. Poziv
-prema Google Gemini API-ju još nije implementiran.
+Aplikacija koristi model `gemini-3.6-flash`. Automatski odgovara na jeziku
+primljenog e-maila, osim ako korisnik u dodatnoj uputi zatraži drugi jezik.
 
 ## Sigurnost
 
